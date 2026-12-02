@@ -36,10 +36,11 @@ jobs:
 
     - name: Set ROS2 library paths for linking
       run: |
-        # Setup ROS 2 library paths for linking
         ROS_DISTRO=${{ env.ROS_DISTRO }}
-        echo "LD_LIBRARY_PATH=/opt/ros/${ROS_DISTRO}/lib:$LD_LIBRARY_PATH" >> $GITHUB_ENV
-        echo "CMAKE_PREFIX_PATH=/opt/ros/${ROS_DISTRO}:$CMAKE_PREFIX_PATH" >> $GITHUB_ENV
+        echo "AMENT_PREFIX_PATH=/opt/ros/${ROS_DISTRO}:${AMENT_PREFIX_PATH}" >> $GITHUB_ENV
+        echo "AMENT_INDEX_PATH=/opt/ros/${ROS_DISTRO}:${AMENT_INDEX_PATH}" >> $GITHUB_ENV
+        echo "LD_LIBRARY_PATH=/opt/ros/${ROS_DISTRO}/lib:${LD_LIBRARY_PATH}" >> $GITHUB_ENV
+        echo "CMAKE_PREFIX_PATH=/opt/ros/${ROS_DISTRO}:${CMAKE_PREFIX_PATH}" >> $GITHUB_ENV
         PYTHON_VERSION=$(python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
         echo "Detected Python version: ${PYTHON_VERSION}"
         PYTHONPATH="/opt/ros/${ROS_DISTRO}/lib/python3/dist-packages:/opt/ros/${ROS_DISTRO}/lib/python${PYTHON_VERSION}/site-packages:/opt/ros/${ROS_DISTRO}/local/lib/python${PYTHON_VERSION}/dist-packages:${PYTHONPATH}"
