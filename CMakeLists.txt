@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(mc_panda LANGUAGES CXX VERSION 2.0.0)
+project(
+    mc_panda
+    LANGUAGES CXX
+    VERSION 2.0.1
+    HOMEPAGE_URL "https://github.com/jrl-umi3218/mc_panda"
+)
 enable_testing()
 set(CMAKE_CXX_STANDARD 17)
 
