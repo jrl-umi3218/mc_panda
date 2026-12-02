@@ -22,28 +22,52 @@ jobs:
     - uses: actions/checkout@v7
       with:
         submodules: recursive
+    - name: Set ROS Distribution
+      id: set_ros_distro
+      run: |
+        # Determine ROS distribution based on Ubuntu version
+        if [[ '${{ matrix.os }}' == 'ubuntu-22.04' ]]; then
+          echo "ROS_DISTRO=humble" >> $GITHUB_ENV
+        elif [[ '${{ matrix.os }}' == 'ubuntu-24.04' ]]; then
+          echo "ROS_DISTRO=jazzy" >> $GITHUB_ENV
+        elif [[ '${{ matrix.os }}' == 'ubuntu-26.04' ]]; then
+          echo "ROS_DISTRO=lyrical" >> $GITHUB_ENV
+        fi
+
+    - name: Set ROS2 library paths for linking
+      run: |
+        # Setup ROS 2 library paths for linking
+        ROS_DISTRO=${{ env.ROS_DISTRO }}
+        echo "LD_LIBRARY_PATH=/opt/ros/${ROS_DISTRO}/lib:$LD_LIBRARY_PATH" >> $GITHUB_ENV
+        echo "CMAKE_PREFIX_PATH=/opt/ros/${ROS_DISTRO}:$CMAKE_PREFIX_PATH" >> $GITHUB_ENV
+        PYTHON_VERSION=$(python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
+        echo "Detected Python version: ${PYTHON_VERSION}"
+        PYTHONPATH="/opt/ros/${ROS_DISTRO}/lib/python3/dist-packages:/opt/ros/${ROS_DISTRO}/lib/python${PYTHON_VERSION}/site-packages:/opt/ros/${ROS_DISTRO}/local/lib/python${PYTHON_VERSION}/dist-packages:${PYTHONPATH}"
+        echo "PYTHONPATH=${PYTHONPATH}" >> $GITHUB_ENV
+
     - name: Setup ROS 2 apt repository
       run: |
+        # Update package list and install prerequisites
         sudo apt-get update && sudo apt-get install -y curl gnupg lsb-release
+
+        # Add ROS 2 package repository
         sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg
         echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/ros2.list > /dev/null
+
+        # Update package list again
         sudo apt-get update
+
+
     - name: Install mc_rtc
       run: |
         set -x
         set -e
+        # Run setup script and install required packages
         curl -1sLf 'https://dl.cloudsmith.io/public/mc-rtc/head/setup.deb.sh' | sudo -E bash
-        sudo apt-get install -qq libmc-rtc-dev mc-rtc-utils python3-mc-rtc ros-humble-mc-rtc-plugin ros-humble-ament-index-cpp libfranka-0.9.2-dev ros-humble-mc-rtc-ros-compat
+        sudo apt-get install -qq libmc-rtc-dev mc-rtc-utils python3-mc-rtc ros-${{ env.ROS_DISTRO }}-mc-rtc-plugin ros-${{ env.ROS_DISTRO }}-ament-index-cpp libfranka-0.9.2-dev ros-${{ env.ROS_DISTRO }}-mc-rtc-ros-compat ros-${{ env.ROS_DISTRO }}-rosidl-typesupport-c ros-${{ env.ROS_DISTRO }}-rosidl-default-runtime
+
     - name: Build and test
       uses: jrl-umi3218/github-actions/build-cmake-project@master
       with:
         compiler: gcc
         build-type: RelWithDebInfo
-    - name: Slack Notification
-      if: failure()
-      uses: archive/github-actions-slack@master
-      with:
-        slack-bot-user-oauth-access-token: ${{ secrets.SLACK_BOT_TOKEN }}
-        slack-channel: '#ci'
-        slack-text: >
-          [mc_panda] Build *${{ matrix.os }}/${{ matrix.build-type }}* failed on ${{ github.ref }}
