@@ -25,6 +25,7 @@ jobs:
   package:
     uses: jrl-umi3218/github-actions/.github/workflows/package-project.yml@master
     with:
+      deps: '["jrl-umi3218/mc_panda_lirmm"]'
       with-ros: false
       latest-cmake: true
     secrets:
