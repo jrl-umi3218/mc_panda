@@ -33,7 +33,7 @@ jobs:
         set -x
         set -e
         curl -1sLf 'https://dl.cloudsmith.io/public/mc-rtc/head/setup.deb.sh' | sudo -E bash
-        sudo apt-get install -qq libmc-rtc-dev mc-rtc-utils python3-mc-rtc ros-humble-mc-rtc-plugin ros-humble-ament-index-cpp libfranka-dev ros-humble-mc-rtc-ros-compat
+        sudo apt-get install -qq libmc-rtc-dev mc-rtc-utils python3-mc-rtc ros-humble-mc-rtc-plugin ros-humble-ament-index-cpp libfranka-0.9.2-dev ros-humble-mc-rtc-ros-compat
     - name: Build and test
       uses: jrl-umi3218/github-actions/build-cmake-project@master
       with:
