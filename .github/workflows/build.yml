@@ -5,8 +5,8 @@ on:
     branches:
       - '**'
   schedule:
-    # Run on Sunday, Tuesday and Thursday nights
-    - cron: '0 23 * * 0,1,4'
+    # Run on Sunday nights
+    - cron: '0 23 * * 0'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -16,7 +16,7 @@ jobs:
   build:
     strategy:
       matrix:
-        os: [ubuntu-22.04]
+        os: [ubuntu-22.04, ubuntu-24.04, ubuntu-26.04]
     runs-on: ${{ matrix.os }}
     steps:
     - uses: actions/checkout@v7
@@ -33,7 +33,7 @@ jobs:
         set -x
         set -e
         curl -1sLf 'https://dl.cloudsmith.io/public/mc-rtc/head/setup.deb.sh' | sudo -E bash
-        sudo apt-get install -qq libmc-rtc-dev mc-rtc-utils python3-mc-rtc ros-humble-mc-rtc-plugin ros-humble-ament-index-cpp libfranka-dev
+        sudo apt-get install -qq libmc-rtc-dev mc-rtc-utils python3-mc-rtc ros-humble-mc-rtc-plugin ros-humble-ament-index-cpp libfranka-dev ros-humble-mc-rtc-ros-compat
     - name: Build and test
       uses: jrl-umi3218/github-actions/build-cmake-project@master
       with:
