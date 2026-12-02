@@ -3,40 +3,34 @@
 
   inputs = {
     mc-rtc-nix.url = "github:mc-rtc/nixpkgs";
-    flake-parts.follows = "mc-rtc-nix/flake-parts";
-    systems.follows = "mc-rtc-nix/systems";
   };
 
   outputs =
     inputs:
-    inputs.flake-parts.lib.mkFlake { inherit inputs; } (
+    inputs.mc-rtc-nix.lib.mkMcRtcModule inputs (
       { lib, ... }:
       {
-        systems = import inputs.systems;
-        imports = [
-          inputs.mc-rtc-nix.flakeModule
+        mc-rtc-nix = {
+        };
+        # mc-rtc-nix.with-ros = false;
+        mc-rtc-superbuild =
+          { pkgs, ... }:
           {
-            # mc-rtc-nix.with-ros = false;
-            mc-rtc-superbuild =
-              { pkgs, ... }:
-              {
-                enable = true;
-                project.pname = "";
-                configurations = {
-                  mc-panda-minimal = {
-                    extends = [ "minimal" ];
-                    runtime.apps = [ pkgs.mc-rtc-magnum ];
-                    devel.robots = [ pkgs.mc-panda ];
-                  };
-                };
-              };
-            flakoboros = {
-              overrideAttrs.mc-panda = {
-                src = lib.cleanSource ./.;
+            enable = true;
+            project.pname = "";
+            configurations = {
+              mc-panda-minimal = {
+                extends = [ "minimal" ];
+                runtime.apps = [ pkgs.mc-rtc-magnum ];
+                devel.robots = [ pkgs.mc-panda ];
               };
             };
-          }
-        ];
+          };
+        flakoboros = {
+          overrideAttrs.mc-panda = {
+            src = lib.cleanSource ./.;
+          };
+        };
       }
     );
 }
