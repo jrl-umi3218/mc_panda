@@ -92,7 +92,7 @@ PandaRobotModule::PandaRobotModule(const std::string & _name, const PathsConfigu
       mc_rtc::log::success("found convex {}", ch.string());
       auto colName = "convex_" + b.name();
       _convexHull[colName] = {b.name(), ch.string()};
-      _collisionTransforms[colName] = sva::PTransformd::Identity();
+      _convexTransforms[colName] = sva::PTransformd::Identity();
     }
   }
 
